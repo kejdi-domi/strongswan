@@ -259,7 +259,7 @@ static bool load_conn(vici_conn_t *conn, settings_t *cfg,
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "load-conn reply", format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "load-conn reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else if (!streq(vici_find_str(res, "no", "success"), "yes"))
@@ -307,7 +307,7 @@ static linked_list_t* list_conns(vici_conn_t *conn,
 	{
 		if (format & COMMAND_FORMAT_RAW)
 		{
-			vici_dump(res, "get-conns reply", format & COMMAND_FORMAT_PRETTY,
+			vici_dump(res, "get-conns reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 					  stdout);
 		}
 		vici_parse_cb(res, NULL, NULL, list_conn, list);
@@ -356,7 +356,7 @@ static bool unload_conn(vici_conn_t *conn, char *name,
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "unload-conn reply", format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "unload-conn reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else if (!streq(vici_find_str(res, "no", "success"), "yes"))
@@ -438,6 +438,10 @@ static int load_conns(vici_conn_t *conn)
 		{
 			case 'h':
 				return command_usage(NULL);
+			case 'J':
+				format |= COMMAND_FORMAT_JSON;
+				format |= COMMAND_FORMAT_RAW;
+				continue;
 			case 'P':
 				format |= COMMAND_FORMAT_PRETTY;
 				/* fall through to raw */
@@ -475,11 +479,12 @@ static void __attribute__ ((constructor))reg()
 {
 	command_register((command_t) {
 		load_conns, 'c', "load-conns", "(re-)load connection configuration",
-		{"[--raw|--pretty]"},
+		{"[--raw|--pretty|--json]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 			{"file",		'f', 1, "custom path to swanctl.conf"},
 		}
 	});

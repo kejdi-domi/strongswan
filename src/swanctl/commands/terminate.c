@@ -23,7 +23,7 @@ CALLBACK(log_cb, void,
 {
 	if (*format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(msg, "log", *format & COMMAND_FORMAT_PRETTY, stdout);
+		vici_dump(msg, "log", *format & COMMAND_FORMAT_PRETTY, *format & COMMAND_FORMAT_JSON, stdout);
 	}
 	else
 	{
@@ -48,6 +48,10 @@ static int terminate(vici_conn_t *conn)
 		{
 			case 'h':
 				return command_usage(NULL);
+			case 'J':
+				format |= COMMAND_FORMAT_JSON;
+				format |= COMMAND_FORMAT_RAW;
+				continue;
 			case 'P':
 				format |= COMMAND_FORMAT_PRETTY;
 				/* fall through to raw */
@@ -124,7 +128,7 @@ static int terminate(vici_conn_t *conn)
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "terminate reply", format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "terminate reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else
@@ -152,7 +156,7 @@ static void __attribute__ ((constructor))reg()
 	command_register((command_t) {
 		terminate, 't', "terminate", "terminate a connection",
 		{"--child <name> | --ike <name> | --child-id <id> | --ike-id <id>",
-		 "[--timeout <s>] [--raw|--pretty]"},
+		 "[--timeout <s>] [--raw|--pretty|--json]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"child",		'c', 1, "terminate by CHILD_SA name"},
@@ -163,6 +167,7 @@ static void __attribute__ ((constructor))reg()
 			{"timeout",		't', 1, "timeout in seconds before detaching"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 			{"loglevel",	'l', 1, "verbosity of redirected log"},
 		}
 	});

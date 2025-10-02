@@ -35,6 +35,10 @@ static int flush_certs(vici_conn_t *conn)
 			case 't':
 				type = arg;
 				continue;
+			case 'J':
+				format |= COMMAND_FORMAT_JSON;
+				format |= COMMAND_FORMAT_RAW;
+				continue;
 			case 'P':
 				format |= COMMAND_FORMAT_PRETTY;
 				/* fall through to raw */
@@ -64,7 +68,7 @@ static int flush_certs(vici_conn_t *conn)
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "flush-certs reply", format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "flush-certs reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	vici_free_res(res);
@@ -80,12 +84,13 @@ static void __attribute__ ((constructor))reg()
 	command_register((command_t) {
 		flush_certs, 'f', "flush-certs", "flush cached certificates",
 		{"[--type x509|x509_ac|x509_crl|ocsp_response|pubkey]",
-		 "[--raw|--pretty]"},
+		 "[--raw|--pretty|--json]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"type",		't', 1, "filter by certificate type"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 		}
 	});
 }

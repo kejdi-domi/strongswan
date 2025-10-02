@@ -78,7 +78,7 @@ static bool load_cert(load_ctx_t *ctx, char *dir, certificate_type_t type,
 	}
 	if (ctx->format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "load-cert reply", ctx->format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "load-cert reply", ctx->format & COMMAND_FORMAT_PRETTY, ctx->format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else if (!streq(vici_find_str(res, "no", "success"), "yes"))
@@ -167,7 +167,7 @@ static bool load_key(load_ctx_t *ctx, char *dir, char *type, chunk_t data)
 	}
 	if (ctx->format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "load-key reply", ctx->format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "load-key reply", ctx->format & COMMAND_FORMAT_PRETTY, ctx->format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else if (!streq(vici_find_str(res, "no", "success"), "yes"))
@@ -597,7 +597,7 @@ static bool load_token(load_ctx_t *ctx, char *name, char *pin)
 	}
 	if (ctx->format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "load-token reply", ctx->format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "load-token reply", ctx->format & COMMAND_FORMAT_PRETTY, ctx->format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else if (!streq(vici_find_str(res, "no", "success"), "yes"))
@@ -742,7 +742,7 @@ static bool load_secret(load_ctx_t *ctx, char *section)
 	}
 	if (ctx->format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "load-shared reply", ctx->format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "load-shared reply", ctx->format & COMMAND_FORMAT_PRETTY, ctx->format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else if (!streq(vici_find_str(res, "no", "success"), "yes"))
@@ -790,7 +790,7 @@ static void get_creds(load_ctx_t *ctx)
 	{
 		if (ctx->format & COMMAND_FORMAT_RAW)
 		{
-			vici_dump(res, "get-keys reply", ctx->format & COMMAND_FORMAT_PRETTY,
+			vici_dump(res, "get-keys reply", ctx->format & COMMAND_FORMAT_PRETTY, ctx->format & COMMAND_FORMAT_JSON,
 					  stdout);
 		}
 		vici_parse_cb(res, NULL, NULL, get_id, ctx->keys);
@@ -801,7 +801,7 @@ static void get_creds(load_ctx_t *ctx)
 	{
 		if (ctx->format & COMMAND_FORMAT_RAW)
 		{
-			vici_dump(res, "get-shared reply", ctx->format & COMMAND_FORMAT_PRETTY,
+			vici_dump(res, "get-shared reply", ctx->format & COMMAND_FORMAT_PRETTY, ctx->format & COMMAND_FORMAT_JSON,
 					  stdout);
 		}
 		vici_parse_cb(res, NULL, NULL, get_id, ctx->shared);
@@ -832,7 +832,7 @@ static bool unload_key(load_ctx_t *ctx, char *command, char *id)
 	if (ctx->format & COMMAND_FORMAT_RAW)
 	{
 		snprintf(buf, sizeof(buf), "%s reply", command);
-		vici_dump(res, buf, ctx->format & COMMAND_FORMAT_PRETTY, stdout);
+		vici_dump(res, buf, ctx->format & COMMAND_FORMAT_PRETTY, ctx->format & COMMAND_FORMAT_JSON, stdout);
 	}
 	else if (!streq(vici_find_str(res, "no", "success"), "yes"))
 	{
@@ -875,7 +875,7 @@ static bool clear_creds(vici_conn_t *conn, command_format_options_t format)
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "clear-creds reply", format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "clear-creds reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	vici_free_res(res);
@@ -963,6 +963,10 @@ static int load_creds(vici_conn_t *conn)
 			case 'n':
 				noprompt = TRUE;
 				continue;
+			case 'J':
+				format |= COMMAND_FORMAT_JSON;
+				format |= COMMAND_FORMAT_RAW;
+				continue;
 			case 'P':
 				format |= COMMAND_FORMAT_PRETTY;
 				/* fall through to raw */
@@ -1000,13 +1004,14 @@ static void __attribute__ ((constructor))reg()
 {
 	command_register((command_t) {
 		load_creds, 's', "load-creds", "(re-)load credentials",
-		{"[--raw|--pretty] [--clear] [--noprompt]"},
+		{"[--raw|--pretty|--json] [--clear] [--noprompt]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"clear",		'c', 0, "clear previously loaded credentials"},
 			{"noprompt",	'n', 0, "do not prompt for passwords"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 			{"file",		'f', 1, "custom path to swanctl.conf"},
 		}
 	});

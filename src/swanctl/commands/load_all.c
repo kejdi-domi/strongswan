@@ -47,6 +47,10 @@ static int load_all(vici_conn_t *conn)
 			case 'n':
 				noprompt = TRUE;
 				continue;
+			case 'J':
+				format |= COMMAND_FORMAT_JSON;
+				format |= COMMAND_FORMAT_RAW;
+				continue;
 			case 'P':
 				format |= COMMAND_FORMAT_PRETTY;
 				/* fall through to raw */
@@ -100,13 +104,14 @@ static void __attribute__ ((constructor))reg()
 	command_register((command_t) {
 		load_all, 'q', "load-all",
 		"load credentials, authorities, pools and connections",
-		{"[--raw|--pretty] [--clear] [--noprompt]"},
+		{"[--raw|--pretty|--json] [--clear] [--noprompt]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"clear",		'c', 0, "clear previously loaded credentials"},
 			{"noprompt",	'n', 0, "do not prompt for passwords"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 			{"file",		'f', 1, "custom path to swanctl.conf"},
 		}
 	});

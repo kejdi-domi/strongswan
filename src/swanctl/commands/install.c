@@ -32,11 +32,15 @@ static int manage_policy(vici_conn_t *conn, char *label)
 		{
 			case 'h':
 				return command_usage(NULL);
-			case 'P':
+			case 'J':
+				format |= COMMAND_FORMAT_JSON;
 				format |= COMMAND_FORMAT_RAW;
+				continue;
+			case 'P':
+				format |= COMMAND_FORMAT_PRETTY;
 				/* fall through to raw */
 			case 'r':
-				format |= COMMAND_FORMAT_PRETTY;
+				format |= COMMAND_FORMAT_RAW;
 				continue;
 			case 'c':
 				child = arg;
@@ -70,7 +74,7 @@ static int manage_policy(vici_conn_t *conn, char *label)
 	if (format & COMMAND_FORMAT_RAW)
 	{
 		puts(label);
-		vici_dump(res, " reply", format & COMMAND_FORMAT_PRETTY, stdout);
+		vici_dump(res, " reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON, stdout);
 	}
 	else
 	{
@@ -106,13 +110,14 @@ static void __attribute__ ((constructor))reg_uninstall()
 {
 	command_register((command_t) {
 		uninstall, 'u', "uninstall", "uninstall a trap or shunt policy",
-		{"--child <name> [--ike <name>] [--raw|--pretty]"},
+		{"--child <name> [--ike <name>] [--raw|--pretty|--json]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"child",		'c', 1, "CHILD_SA configuration to uninstall"},
 			{"ike",			'i', 1, "name of the connection to which the child belongs"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 		}
 	});
 }
@@ -124,13 +129,14 @@ static void __attribute__ ((constructor))reg_install()
 {
 	command_register((command_t) {
 		install, 'p', "install", "install a trap or shunt policy",
-		{"--child <name> [--ike <name>] [--raw|--pretty]"},
+		{"--child <name> [--ike <name>] [--raw|--pretty|--json]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"child",		'c', 1, "CHILD_SA configuration to install"},
 			{"ike",			'i', 1, "name of the connection to which the child belongs"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 		}
 	});
 }

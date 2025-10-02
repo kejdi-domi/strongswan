@@ -101,7 +101,7 @@ CALLBACK(list_cb, void,
 {
 	if (*format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "list-policy event", *format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "list-policy event", *format & COMMAND_FORMAT_PRETTY, *format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else
@@ -139,6 +139,10 @@ static int list_pols(vici_conn_t *conn)
 				continue;
 			case 'p':
 				pass = TRUE;
+				continue;
+			case 'J':
+				format |= COMMAND_FORMAT_JSON;
+				format |= COMMAND_FORMAT_RAW;
 				continue;
 			case 'P':
 				format |= COMMAND_FORMAT_PRETTY;
@@ -190,7 +194,7 @@ static int list_pols(vici_conn_t *conn)
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "list-policies reply", format & COMMAND_FORMAT_PRETTY, stdout);
+		vici_dump(res, "list-policies reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON, stdout);
 	}
 	vici_free_res(res);
 	return 0;
@@ -203,7 +207,7 @@ static void __attribute__ ((constructor))reg()
 {
 	command_register((command_t) {
 		list_pols, 'P', "list-pols", "list currently installed policies",
-		{"[--child <name>] [--trap] [--drop] [--pass] [--raw|--pretty]"},
+		{"[--child <name>] [--trap] [--drop] [--pass] [--raw|--pretty|--json]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"child",		'c', 1, "filter policies by CHILD_SA config name"},
@@ -212,6 +216,7 @@ static void __attribute__ ((constructor))reg()
 			{"pass",		'p', 0, "list bypass policies"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 		}
 	});
 }

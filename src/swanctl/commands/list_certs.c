@@ -68,7 +68,7 @@ CALLBACK(list_cb, void,
 
 	if (*format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "list-cert event", *format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "list-cert event", *format & COMMAND_FORMAT_PRETTY, *format & COMMAND_FORMAT_JSON,
 				  stdout);
 		return;
 	}
@@ -174,6 +174,10 @@ static int list_certs(vici_conn_t *conn)
 			case 'p':
 				format |= COMMAND_FORMAT_PEM;
 				continue;
+			case 'J':
+				format |= COMMAND_FORMAT_JSON;
+				format |= COMMAND_FORMAT_RAW;
+				continue;
 			case 'P':
 				format |= COMMAND_FORMAT_PRETTY;
 				/* fall through to raw */
@@ -227,7 +231,7 @@ static int list_certs(vici_conn_t *conn)
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "list-certs reply", format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "list-certs reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	vici_free_res(res);
@@ -246,7 +250,7 @@ static void __attribute__ ((constructor))reg()
 		list_certs, 'x', "list-certs", "list stored certificates",
 		{"[--subject <dn/san>] [--pem]",
 		 "[--type x509|x509_ac|x509_crl|ocsp_response|pubkey]",
-		 "[--flag none|ca|aa|ocsp|any] [--raw|--pretty|--short|--utc]"},
+		 "[--flag none|ca|aa|ocsp|any] [--raw|--pretty|--json|--short|--utc]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"subject",		's', 1, "filter by certificate subject"},
@@ -257,6 +261,7 @@ static void __attribute__ ((constructor))reg()
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
 			{"short",		'S', 0, "omit some certificate details"},
 			{"utc",			'U', 0, "use UTC for time fields"},
+			{"json",		'J', 0, "dump raw response message in json"},
 		}
 	});
 }

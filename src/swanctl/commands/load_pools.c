@@ -90,7 +90,7 @@ static bool load_pool(vici_conn_t *conn, settings_t *cfg,
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "load-pool reply", format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "load-pool reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else if (!streq(vici_find_str(res, "no", "success"), "yes"))
@@ -130,7 +130,7 @@ static linked_list_t* list_pools(vici_conn_t *conn,
 	{
 		if (format & COMMAND_FORMAT_RAW)
 		{
-			vici_dump(res, "get-pools reply", format & COMMAND_FORMAT_PRETTY,
+			vici_dump(res, "get-pools reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 					  stdout);
 		}
 		vici_parse_cb(res, list_pool, NULL, NULL, list);
@@ -179,7 +179,7 @@ static bool unload_pool(vici_conn_t *conn, char *name,
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "unload-pool reply", format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "unload-pool reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else if (!streq(vici_find_str(res, "no", "success"), "yes"))
@@ -261,6 +261,10 @@ static int load_pools(vici_conn_t *conn)
 		{
 			case 'h':
 				return command_usage(NULL);
+			case 'J':
+				format |= COMMAND_FORMAT_JSON;
+				format |= COMMAND_FORMAT_RAW;
+				continue;
 			case 'P':
 				format |= COMMAND_FORMAT_PRETTY;
 				/* fall through to raw */
@@ -298,11 +302,12 @@ static void __attribute__ ((constructor))reg()
 {
 	command_register((command_t) {
 		load_pools, 'a', "load-pools", "(re-)load pool configuration",
-		{"[--raw|--pretty]"},
+		{"[--raw|--pretty|--json]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 			{"file",		'f', 1, "custom path to swanctl.conf"},
 		}
 	});

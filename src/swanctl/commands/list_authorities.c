@@ -79,7 +79,7 @@ CALLBACK(list_cb, void,
 {
 	if (*format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "list-authorities event", *format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "list-authorities event", *format & COMMAND_FORMAT_PRETTY, *format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	else
@@ -144,7 +144,7 @@ static int list_authorities(vici_conn_t *conn)
 	}
 	if (format & COMMAND_FORMAT_RAW)
 	{
-		vici_dump(res, "list-authorities reply", format & COMMAND_FORMAT_PRETTY,
+		vici_dump(res, "list-authorities reply", format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON,
 				  stdout);
 	}
 	vici_free_res(res);
@@ -159,12 +159,13 @@ static void __attribute__ ((constructor))reg()
 	command_register((command_t) {
 		list_authorities, 'B', "list-authorities",
 		"list loaded authority configurations",
-		{"[--raw|--pretty]"},
+		{"[--raw|--pretty|--json]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"name",		'n', 1, "filter by authority name"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 		}
 	});
 }

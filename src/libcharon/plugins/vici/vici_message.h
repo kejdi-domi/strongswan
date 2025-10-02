@@ -211,10 +211,11 @@ struct vici_message_t {
 	 *
 	 * @param label		label to print for message
 	 * @param pretty	use pretty print with indentation
+	 * @param json		output JSON
 	 * @param out		FILE stream to dump to
 	 * @return			TRUE if message valid
 	 */
-	bool (*dump)(vici_message_t *this, char *label, bool pretty, FILE *out);
+	bool (*dump)(vici_message_t *this, char *label, bool pretty, bool json, FILE *out);
 
 	/**
 	 * Destroy a vici_message_t.

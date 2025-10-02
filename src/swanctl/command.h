@@ -84,6 +84,7 @@ enum command_format_options_t {
 	COMMAND_FORMAT_RAW    = (1<<0),
 	COMMAND_FORMAT_PRETTY = (1<<1),
 	COMMAND_FORMAT_PEM    = (1<<2),
+	COMMAND_FORMAT_JSON    = (1<<3),
 };
 
 /**

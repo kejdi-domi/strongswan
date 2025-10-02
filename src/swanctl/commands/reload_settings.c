@@ -57,7 +57,7 @@ static int reload_settings(vici_conn_t *conn)
 	if (format & COMMAND_FORMAT_RAW)
 	{
 		vici_dump(res, "reload-settings reply",
-				  format & COMMAND_FORMAT_PRETTY, stdout);
+				  format & COMMAND_FORMAT_PRETTY, format & COMMAND_FORMAT_JSON, stdout);
 	}
 	else
 	{
@@ -79,11 +79,12 @@ static void __attribute__ ((constructor))reg()
 {
 	command_register((command_t) {
 		reload_settings, 'r', "reload-settings", "reload daemon strongswan.conf",
-		{"[--raw|--pretty]"},
+		{"[--raw|--pretty|--json]"},
 		{
 			{"help",		'h', 0, "show usage information"},
 			{"raw",			'r', 0, "dump raw response message"},
 			{"pretty",		'P', 0, "dump raw response message in pretty print"},
+			{"json",		'J', 0, "dump raw response message in json"},
 		}
 	});
 }

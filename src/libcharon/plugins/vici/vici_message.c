@@ -550,12 +550,12 @@ METHOD(vici_message_t, parse, bool,
 }
 
 METHOD(vici_message_t, dump, bool,
-	private_vici_message_t *this, char *label, bool pretty, FILE *out)
+	private_vici_message_t *this, char *label, bool pretty, bool json, FILE *out)
 {
 	enumerator_t *enumerator;
 	int ident = 0, delta;
 	vici_type_t type, last_type = VICI_START;
-	char *name, *term, *sep, *separ, *assign;
+	char *name, *term, *sep, *separ, *assign, *quote;
 	chunk_t value;
 
 	/* pretty print uses indentation on multiple lines */
@@ -565,6 +565,15 @@ METHOD(vici_message_t, dump, bool,
 		term   = "\n";
 		separ  = "";
 		assign = " = ";
+		quote = "";
+	}
+	else if (json)
+	{
+		delta  = 2;
+		term   = "\n";
+		separ  = ", ";
+		assign = " : ";
+		quote = "\"";
 	}
 	else
 	{
@@ -572,9 +581,10 @@ METHOD(vici_message_t, dump, bool,
 		term   = "";
 		separ  = " ";
 		assign = "=";
+		quote = "";
 	}
 
-	fprintf(out, "%s {%s", label, term);
+	fprintf(out, "%s%s{%s", json ? "" : label, json ? "" : " ", term);
 	ident += delta;
 
 	enumerator = create_enumerator(this);
@@ -588,7 +598,7 @@ METHOD(vici_message_t, dump, bool,
 			case VICI_SECTION_START:
 				sep = (last_type != VICI_SECTION_START &&
 					   last_type != VICI_START) ? separ : "";
-				fprintf(out, "%*s%s%s {%s", ident, "", sep, name, term);
+				fprintf(out, "%*s%s%s%s%s%s {%s", ident, "", sep, quote, name, quote, assign, term);
 				ident += delta;
 				break;
 			case VICI_SECTION_END:
@@ -600,19 +610,19 @@ METHOD(vici_message_t, dump, bool,
 					   last_type != VICI_START) ? separ : "";
 				if (chunk_printable(value, NULL, ' '))
 				{
-					fprintf(out, "%*s%s%s%s%.*s%s", ident, "", sep, name,
-							assign, (int)value.len, value.ptr, term);
+					fprintf(out, "%*s%s%s%s%s%s%s%.*s%s%s", ident, "", sep, quote, name, quote,
+							assign, quote, (int)value.len, value.ptr, quote, term);
 				}
 				else
 				{
-					fprintf(out, "%*s%s%s%s0x%+#B%s", ident, "", sep, name,
-							assign, &value, term);
+					fprintf(out, "%*s%s%s%s%s%s%s0x%+#B%s%s", ident, "", sep, quote, name, quote,
+							assign, quote, &value, quote, term);
 				}
 				break;
 			case VICI_LIST_START:
 				sep = (last_type != VICI_SECTION_START &&
 					   last_type != VICI_START) ? separ : "";
-				fprintf(out, "%*s%s%s%s[%s", ident, "", sep, name, assign, term);
+				fprintf(out, "%*s%s%s%s%s%s[%s", ident, "", sep, quote, name, quote, assign, term);
 				ident += delta;
 				break;
 			case VICI_LIST_END:
@@ -623,13 +633,13 @@ METHOD(vici_message_t, dump, bool,
 				sep = (last_type != VICI_LIST_START) ? separ : "";
 				if (chunk_printable(value, NULL, ' '))
 				{
-					fprintf(out, "%*s%s%.*s%s", ident, "", sep,
-							(int)value.len, value.ptr, term);
+					fprintf(out, "%*s%s%s%.*s%s%s", ident, "", sep, quote,
+							(int)value.len, value.ptr, quote, term);
 				}
 				else
 				{
-					fprintf(out, "%*s%s0x%+#B%s", ident, "", sep,
-							&value, term);
+					fprintf(out, "%*s%s%s0x%+#B%s%s", ident, "", sep,
+							quote, &value, quote, term);
 				}
 				break;
 			case VICI_END:
